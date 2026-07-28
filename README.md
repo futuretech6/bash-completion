@@ -1,41 +1,32 @@
-# pre-commit Bash Completion
+# Bash Completion Scripts
 
-Bash auto-completion for [pre-commit](https://pre-commit.com/) commands.
+A collection of bash auto-completion scripts for various CLI tools.
 
-## Features
+## Available Completions
 
-- Auto-complete pre-commit subcommands (e.g., `install`, `run`, `update`)
-- Auto-complete command options and flags (e.g., `--all-files`, `--verbose`)
-- Dynamically fetches available commands and options for up-to-date completions
+| Tool | Description |
+|------|-------------|
+| [claude](completions/claude.sh) | [Claude Code](https://claude.ai/code) CLI |
+| [pre-commit](completions/pre-commit.sh) | [pre-commit](https://pre-commit.com/) hooks framework |
 
 ## Installation
 
 ```bash
-# Create completion directory and download the script
-mkdir -p ~/.bash_completion.d && \
-curl -o ~/.bash_completion.d/pre-commit.sh https://raw.githubusercontent.com/futuretech6/pre-commit-bash-completion/master/pre-commit.sh
+# Clone the repo
+git clone https://github.com/futuretech6/bash-completion.git ~/.bash_completion.d/bash-completion
 
-# Add to your .bashrc or .bash_profile
-echo 'source ~/.bash_completion.d/pre-commit.sh' >> ~/.bashrc
+# Source all scripts in your .bashrc
+echo 'for f in ~/.bash_completion.d/bash-completion/completions/*.sh; do source "$f"; done' >> ~/.bashrc
 
-# Reload your bash configuration
+# Reload
 source ~/.bashrc
 ```
 
-## Usage
+## Adding a New Completion
 
-After installation, use Tab to auto-complete pre-commit commands:
-
-```bash
-pre-commit <Tab>          # Show all available subcommands
-pre-commit install <Tab>  # Show options for install command
-pre-commit run --<Tab>    # Show options starting with --
-```
-
-## Requirements
-
-- bash 4.0+
-- pre-commit installed on your system
+1. Create `completions/<tool>.sh`
+2. Define `_<tool>_completion` and register with `complete -F`
+3. Update the table above
 
 ## License
 
