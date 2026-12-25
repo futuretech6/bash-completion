@@ -6,6 +6,7 @@ A collection of bash auto-completion scripts for various CLI tools.
 
 | Tool | Description |
 |------|-------------|
+| [agy](completions/agy.sh) | [Antigravity](https://antigravity.google/) CLI |
 | [claude](completions/claude.sh) | [Claude Code](https://claude.ai/code) CLI |
 | [pre-commit](completions/pre-commit.sh) | [pre-commit](https://pre-commit.com/) hooks framework |
 
