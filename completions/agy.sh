@@ -34,27 +34,86 @@ _agy_complete_dirs() {
   fi
 }
 
-_agy_list_conversations() {
-  local dir="$HOME/.gemini/antigravity-cli/conversations"
-  local path name
-  [[ -d "$dir" ]] || return 0
-  for path in "$dir"/*.db "$dir"/*.pb; do
-    [[ -e "$path" ]] || continue
-    name="${path##*/}"
-    name="${name%.db}"
-    printf '%s\n' "${name%.pb}"
-  done | sort -u
-}
-
 _agy_complete_conversations() {
   local prefix="$1" value="$2"
-  local ids
-  ids=$(_agy_list_conversations)
-  [[ -n "$ids" ]] || {
-    COMPREPLY=()
+  local -a raw_ids=() raw_titles=()
+  local -a ids=() titles=()
+  local line id title title_col=-1
+
+  if command -v agy >/dev/null 2>&1; then
+    while IFS= read -r line; do
+      if ((title_col < 0)); then
+        if [[ "$line" == ID[[:space:]]*TITLE* ]]; then
+          local before_title="${line%%TITLE*}"
+          title_col=${#before_title}
+        fi
+        continue
+      fi
+      [[ -n "$line" ]] || continue
+      id="${line%%[[:space:]]*}"
+      [[ -n "$id" ]] || continue
+      title=""
+      if ((${#line} > title_col)); then
+        title="${line:title_col}"
+      fi
+      raw_ids+=("$id")
+      raw_titles+=("$title")
+    done < <(agy conversations list --limit 0 --sort age 2>/dev/null)
+  fi
+
+  # Fallback to reading local conversation files when agy cannot run (e.g. sandboxed).
+  if ((${#raw_ids[@]} == 0)); then
+    local dir="$HOME/.gemini/antigravity-cli/conversations"
+    local path name
+    if [[ -d "$dir" ]]; then
+      while IFS= read -r id; do
+        [[ -n "$id" ]] || continue
+        raw_ids+=("$id")
+        raw_titles+=("")
+      done < <(
+        for path in "$dir"/*.db "$dir"/*.pb; do
+          [[ -e "$path" ]] || continue
+          name="${path##*/}"
+          name="${name%.db}"
+          printf '%s\n' "${name%.pb}"
+        done | sort -u
+      )
+    fi
+  fi
+
+  # Reverse so newest conversations appear first (--sort age lists oldest first).
+  local i val_lower="${value,,}"
+  for ((i = ${#raw_ids[@]} - 1; i >= 0; i--)); do
+    id="${raw_ids[i]}"
+    if [[ -z "$val_lower" || "${id,,}" == "$val_lower"* ]]; then
+      ids+=("$id")
+      titles+=("${raw_titles[i]}")
+    fi
+  done
+
+  COMPREPLY=()
+  if ((${#ids[@]} == 0)); then
     return 0
-  }
-  _agy_complete_words "$prefix" "$value" "$ids"
+  fi
+
+  # Single match: insert only the clean ID.
+  if ((${#ids[@]} == 1)); then
+    COMPREPLY=("${prefix}${ids[0]}")
+    return 0
+  fi
+
+  # Multiple matches: display "id  (title)" (like claude.sh), preserving newest-first order.
+  compopt -o nosort 2>/dev/null || true
+  for i in "${!ids[@]}"; do
+    title="${titles[i]}"
+    if [[ -z "$title" ]]; then
+      COMPREPLY+=("${prefix}${ids[i]}")
+    elif [[ "$title" == \(*\) ]]; then
+      COMPREPLY+=("${prefix}${ids[i]}  ${title}")
+    else
+      COMPREPLY+=("${prefix}${ids[i]}  (${title})")
+    fi
+  done
 }
 
 _agy_list_mcp_servers() {
