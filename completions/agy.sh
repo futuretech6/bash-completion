@@ -38,11 +38,12 @@ _agy_list_conversations() {
   local dir="$HOME/.gemini/antigravity-cli/conversations"
   local path name
   [[ -d "$dir" ]] || return 0
-  for path in "$dir"/*.pb; do
+  for path in "$dir"/*.db "$dir"/*.pb; do
     [[ -e "$path" ]] || continue
     name="${path##*/}"
+    name="${name%.db}"
     printf '%s\n' "${name%.pb}"
-  done
+  done | sort -u
 }
 
 _agy_complete_conversations() {
