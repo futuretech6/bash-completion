@@ -234,12 +234,16 @@ _agy_completion() {
       if _agy_complete_flag_value "$context" "$opt" "${opt}=" "$val"; then
         return 0
       fi
+    elif [[ "$cur" == "=" && "$prev" == -* ]]; then
+      if _agy_complete_flag_value "$context" "$prev" "" ""; then
+        return 0
+      fi
     elif [[ "$prev" == "=" ]] && ((COMP_CWORD >= 2)); then
       local opt="${COMP_WORDS[COMP_CWORD - 2]}"
       if _agy_complete_flag_value "$context" "$opt" "" "$cur"; then
         return 0
       fi
-    elif [[ "$cur" != "=" && "$prev" == -* ]]; then
+    elif [[ "$prev" == -* ]]; then
       if _agy_complete_flag_value "$context" "$prev" "" "$cur"; then
         return 0
       fi
